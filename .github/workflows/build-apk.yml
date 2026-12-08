@@ -13,8 +13,10 @@ jobs:
         uses: actions/checkout@v4
 
       - name: Unzip Project
-        run: for f in *.zip; do unzip -o "$f"; done
-
+        run: |
+          for f in *.zip; do unzip -o "$f"; done
+          python3 -c 'p="app/src/main/java/com/sovereign/kingdom/ui/TrekyTrackerTab.kt"; s=open(p).read().replace("TotalSeconds\n", "TotalSeconds\\n").replace("totalSeconds}\n", "totalSeconds}\\n"); open(p,"w").write(s)'
+          
       - name: Set up JDK 17
         uses: actions/setup-java@v4
         with:
