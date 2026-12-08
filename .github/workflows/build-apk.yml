@@ -12,11 +12,23 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Unzip Project
+      - name: Unzip and Patch Project
         run: |
           for f in *.zip; do unzip -o "$f"; done
-          python3 -c 'p="app/src/main/java/com/sovereign/kingdom/ui/TrekyTrackerTab.kt"; s=open(p).read().replace("TotalSeconds\n", "TotalSeconds\\n").replace("totalSeconds}\n", "totalSeconds}\\n"); open(p,"w").write(s)'
-          
+          python3 - << 'PYEOF'
+          base = "app/src/main/java/com/sovereign/kingdom"
+          patches = [
+              ("ui/TrekyTrackerTab.kt", "TotalSeconds\n", "TotalSeconds\\n"),
+              ("ui/TrekyTrackerTab.kt", "totalSeconds}\n", "totalSeconds}\\n"),
+              ("data/RoasterEngine.kt", '"$idol: "${wakeQuotes.random()}""', '"$idol: ${wakeQuotes.random()}"'),
+              ("ui/KingdomHomeTab.kt", '"$idol: "$line""', '"$idol: $line"'),
+              ("ui/StandingOrdersTab.kt", '"$idol: "$line""', '"$idol: $line"'),
+          ]
+          for rel, old, new in patches:
+              p = f"{base}/{rel}"
+              open(p, "w").write(open(p).read().replace(old, new))
+          PYEOF
+
       - name: Set up JDK 17
         uses: actions/setup-java@v4
         with:
