@@ -16,17 +16,18 @@ jobs:
         run: |
           for f in *.zip; do unzip -o "$f"; done
           python3 - << 'PYEOF'
-          base = "app/src/main/java/com/sovereign/kingdom"
-          patches = [
-              ("ui/TrekyTrackerTab.kt", "TotalSeconds\n", "TotalSeconds\\n"),
-              ("ui/TrekyTrackerTab.kt", "totalSeconds}\n", "totalSeconds}\\n"),
-              ("data/RoasterEngine.kt", '"$idol: "${wakeQuotes.random()}""', '"$idol: ${wakeQuotes.random()}"'),
-              ("ui/KingdomHomeTab.kt", '"$idol: "$line""', '"$idol: $line"'),
-              ("ui/StandingOrdersTab.kt", '"$idol: "$line""', '"$idol: $line"'),
-            ]
-          for rel, old, new in patches:
-              p = f"{base}/{rel}"
-              open(p, "w").write(open(p).read().replace(old, new))
+          from pathlib import Path
+          base = Path("app/src/main/java/com/sovereign/kingdom")
+          t = base / "ui/TrekyTrackerTab.kt"
+          t.write_text(t.read_text().replace('TotalSeconds\n")', 'TotalSeconds\\n")').replace('totalSeconds}\n")', 'totalSeconds}\\n")'))
+          r = base / "data/RoasterEngine.kt"
+          r.write_text(r.read_text().replace('"$idol: "${wakeQuotes.random()}""', '"$idol: ${wakeQuotes.random()}"'))
+          k = base / "ui/KingdomHomeTab.kt"
+          k.write_text(k.read_text().replace('"$idol: "$line""', '"$idol: $line"'))
+          s = base / "ui/StandingOrdersTab.kt"
+          s.write_text(s.read_text().replace('"$idol: "$line""', '"$idol: $line"'))
+          for p in [t, r, k, s]:
+              print(p.name, len(p.read_text()))
           PYEOF
 
       - name: Set up JDK 17
