@@ -23,7 +23,8 @@ jobs:
               ("data/RoasterEngine.kt", '"$idol: "${wakeQuotes.random()}""', '"$idol: ${wakeQuotes.random()}"'),
               ("ui/KingdomHomeTab.kt", '"$idol: "$line""', '"$idol: $line"'),
               ("ui/StandingOrdersTab.kt", '"$idol: "$line""', '"$idol: $line"'),
-          ]
+            ("ui/AlarmRingActivity.kt", "Text(wakeQuote, color = Color.White, fontSize = 18.sp, textAlign = TextAlign.Center, fontWeight = FontWeight.Medium)", "Text(text = wakeQuote, color = Color.White, fontSize = 18.sp, fontWeight = FontWeight.Medium)"),
+            ]
           for rel, old, new in patches:
               p = f"{base}/{rel}"
               open(p, "w").write(open(p).read().replace(old, new))
